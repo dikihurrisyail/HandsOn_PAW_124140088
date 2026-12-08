@@ -61,4 +61,12 @@ def tambah_matkul(matkul: MatkulIn):
     DATA.append(data_baru)
     return data_baru
 
+@app.put("/matkul/{kode}", response_model=MatkulOut)
+def ubah_matkul(kode: str, matkul: MatkulIn):
+    for i, data in enumerate(DATA):
+        if data["kode"] == kode:
+            DATA[i] = matkul.model_dump()
+            return DATA[i]
+    raise HTTPException(status_code=404, detail="Mata kuliah tidak ditemukan")
+
 # TODO tingkat 3: CORSMiddleware untuk http://localhost:3000
