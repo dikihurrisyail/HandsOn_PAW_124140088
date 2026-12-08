@@ -2,6 +2,16 @@ from fastapi import FastAPI, HTTPException, Query
 from pydantic import BaseModel, Field
 from fastapi.middleware.cors import CORSMiddleware
 
+class MatkulIn(BaseModel):
+    kode: str = Field(pattern=r"^IF\d{2}-\d{5}$")
+    nama: str = Field(min_length=3)
+    sks: int = Field(ge=1, le=6)
+
+class MatkulOut(BaseModel):
+    kode: str
+    nama: str
+    sks: int
+
 app = FastAPI(title="API KRS")
 
 app.add_middleware(
