@@ -21,6 +21,23 @@ htmlcov/
 .env
 .env.*
 !.env.example
+!.env.*.example
+*.pem
+*.key
+*.p12
+*.pfx
+secrets.*
+credentials.*
+*_secret*
+*_credentials*
+
+# Local database / backup files
+*.sqlite
+*.sqlite3
+*.db
+*.dump
+*.backup
+*.bak
 
 # Editors and operating systems
 .idea/
