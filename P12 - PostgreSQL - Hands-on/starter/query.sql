@@ -15,3 +15,10 @@ FROM krs r
 JOIN mahasiswa m ON m.id = r.mahasiswa_id
 JOIN matkul k ON k.id = r.matkul_id
 WHERE m.nim = '124140088' AND r.semester = 3;
+
+SELECT m.nama AS mahasiswa, k.nama AS mata_kuliah, k.sks
+FROM krs AS r
+JOIN mahasiswa AS m ON m.id = r.mahasiswa_id
+JOIN matkul AS k ON k.id = r.matkul_id
+WHERE r.semester = 3
+ORDER BY m.nama, k.nama;
