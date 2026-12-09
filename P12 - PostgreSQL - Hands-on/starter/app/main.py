@@ -11,7 +11,7 @@ from .models import Item, Kategori, Matkul
 app = FastAPI(title="API KRS dengan PostgreSQL")
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3000"],
+    allow_origins=["http://localhost:3000", "http://localhost:5173"],
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -52,6 +52,12 @@ class ItemOut(ItemIn):
 
     id: int
 
+class KategoriOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    nama: str
+
 @app.get("/matkul", response_model=list[MatkulOut])
 def daftar_matkul(db: Session = Depends(get_db)):
     return db.scalars(select(Matkul).order_by(Matkul.nama)).all()
@@ -83,6 +89,10 @@ def detail_item(item_id: int, db: Session = Depends(get_db)):
     if item is None:
         raise HTTPException(404, "Item tidak ditemukan")
     return item
+
+@app.get("/kategori", response_model=list[KategoriOut])
+def daftar_kategori(db: Session = Depends(get_db)):
+    return db.scalars(select(Kategori).order_by(Kategori.nama)).all()
 
 @app.post("/item", response_model=ItemOut, status_code=201)
 def tambah_item(data: ItemIn, db: Session = Depends(get_db)):
