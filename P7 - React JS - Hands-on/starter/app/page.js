@@ -10,6 +10,7 @@ export default function Beranda() {
   const [nama, setNama] = useState("");
   const [sks, setSks] = useState(3);
   const [pesan, setPesan] = useState("Memuat...");
+  const [fieldErrors, setFieldErrors] = useState({});
 
   useEffect(() => {
     fetch(`${API}/matkul`)
@@ -27,6 +28,7 @@ export default function Beranda() {
   async function tambah(event) {
     event.preventDefault();
     setPesan("");
+    setFieldErrors({});
 
     try {
       const r = await fetch(`${API}/matkul`, {
@@ -36,6 +38,12 @@ export default function Beranda() {
       });
       const data = await r.json();
 
+      if (r.status === 422) {
+        setFieldErrors(
+          Object.fromEntries(data.detail.map((error) => [error.loc.at(-1), error.msg]))
+        );
+        return;
+      }
       if (!r.ok) {
         setPesan(JSON.stringify(data.detail));
         return;
@@ -60,10 +68,16 @@ export default function Beranda() {
       <form onSubmit={tambah}>
         <input placeholder="Kode, contoh IF25-12345" value={kode}
           onChange={(e) => setKode(e.target.value)} required />
+          {fieldErrors.kode && <p role="alert">{fieldErrors.kode}</p>}
+        
         <input placeholder="Nama mata kuliah" value={nama}
           onChange={(e) => setNama(e.target.value)} required />
-        <input type="number" min="1" max="6" value={sks}
+          {fieldErrors.nama && <p role="alert">{fieldErrors.nama}</p>}
+        
+        <input type="number" value={sks}
           onChange={(e) => setSks(e.target.value)} required />
+          {fieldErrors.sks && <p role="alert">{fieldErrors.sks}</p>}
+        
         <button type="submit">Tambah</button>
       </form>
 
