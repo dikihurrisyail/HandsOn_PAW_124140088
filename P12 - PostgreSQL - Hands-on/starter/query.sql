@@ -22,3 +22,11 @@ JOIN mahasiswa AS m ON m.id = r.mahasiswa_id
 JOIN matkul AS k ON k.id = r.matkul_id
 WHERE r.semester = 3
 ORDER BY m.nama, k.nama;
+
+SELECT m.nim, m.nama, SUM(k.sks) AS total_sks
+FROM mahasiswa AS m
+JOIN krs AS r ON r.mahasiswa_id = m.id
+JOIN matkul AS k ON k.id = r.matkul_id
+GROUP BY m.id, m.nim, m.nama
+HAVING SUM(k.sks) > 6
+ORDER BY m.nama;
