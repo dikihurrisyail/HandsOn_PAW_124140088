@@ -1,3 +1,4 @@
+import asyncio
 import os
 from typing import Literal
 from dotenv import load_dotenv
@@ -50,6 +51,9 @@ async def tanya_llm(sistem: str, isi: str) -> Ringkasan:
 @app.post("/ringkas", response_model=Ringkasan)
 async def ringkas(masukan: TeksIn):
     if MODE == "tiruan":
+        jeda = float(os.environ.get("LLM_MOCK_DELAY_SECONDS", "0"))
+        if jeda > 0:
+            await asyncio.sleep(jeda)
         return Ringkasan(
             poin=["Contoh ringkasan pengumuman.", "Mode tiruan aktif."],
             kategori="Lainnya",
