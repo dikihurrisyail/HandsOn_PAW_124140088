@@ -1,16 +1,73 @@
-// TODO 1.2: tampilkan 3 + (A mod 3) KartuMatkul dengan map dan key
-// TODO 2: tombol Ambil mata kuliah, total SKS di atas, batas 20 + B SKS (butuh "use client")
-// TODO 3: ganti array tetap dengan data dari /matkul.json (useEffect, teks memuat, pesan gagal)
-import KartuMatkul from "../components/KartuMatkul";
+"use client";
 
-const matkul = [
-  { kode: "IF25-22014", nama: "Pengembangan Aplikasi Web", sks: 3 },
-];
+import { useEffect, useState } from "react";
+
+const API = "http://localhost:8000";
 
 export default function Beranda() {
+  const [matkul, setMatkul] = useState([]);
+  const [kode, setKode] = useState("");
+  const [nama, setNama] = useState("");
+  const [sks, setSks] = useState(3);
+  const [pesan, setPesan] = useState("Memuat...");
+
+  useEffect(() => {
+    fetch(`${API}/matkul`)
+      .then((r) => {
+        if (!r.ok) throw new Error("Gagal mengambil data");
+        return r.json();
+      })
+      .then((data) => {
+        setMatkul(data);
+        setPesan("");
+      })
+      .catch((e) => setPesan(e.message));
+  }, []);
+
+  async function tambah(event) {
+    event.preventDefault();
+    setPesan("");
+
+    try {
+      const r = await fetch(`${API}/matkul`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ kode, nama, sks: Number(sks) }),
+      });
+      const data = await r.json();
+
+      if (!r.ok) {
+        setPesan(JSON.stringify(data.detail));
+        return;
+      }
+
+      setMatkul((daftar) => [...daftar, data]);
+      setPesan("Mata kuliah berhasil ditambahkan");
+      setKode("");
+      setNama("");
+    } catch {
+      setPesan("Tidak dapat terhubung ke API");
+    }
+  }
+
   return (
     <main>
       <h1>Mata kuliah</h1>
+      {matkul.map((m) => (
+        <p key={m.kode}>{m.kode} — {m.nama} ({m.sks} SKS)</p>
+      ))}
+
+      <form onSubmit={tambah}>
+        <input placeholder="Kode, contoh IF25-12345" value={kode}
+          onChange={(e) => setKode(e.target.value)} required />
+        <input placeholder="Nama mata kuliah" value={nama}
+          onChange={(e) => setNama(e.target.value)} required />
+        <input type="number" min="1" max="6" value={sks}
+          onChange={(e) => setSks(e.target.value)} required />
+        <button type="submit">Tambah</button>
+      </form>
+
+      {pesan && <p role="status">{pesan}</p>}
     </main>
   );
 }
