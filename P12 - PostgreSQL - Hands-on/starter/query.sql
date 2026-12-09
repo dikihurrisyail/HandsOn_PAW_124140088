@@ -1,0 +1,17 @@
+INSERT INTO mahasiswa (nim, nama)
+VALUES ('124140088', 'Diki Hurrisyail')
+ON CONFLICT (nim) DO UPDATE SET nama = EXCLUDED.nama;
+
+INSERT INTO krs (mahasiswa_id, matkul_id, semester)
+SELECT m.id, k.id, 3
+FROM mahasiswa m
+CROSS JOIN matkul k
+WHERE m.nim = '124140088'
+AND k.kode IN ('IF25-22014', 'IF25-22017', 'IF25-21012')
+ON CONFLICT DO NOTHING;
+
+SELECT m.nim, m.nama, k.nama AS mata_kuliah, r.semester
+FROM krs r
+JOIN mahasiswa m ON m.id = r.mahasiswa_id
+JOIN matkul k ON k.id = r.matkul_id
+WHERE m.nim = '124140088' AND r.semester = 3;
