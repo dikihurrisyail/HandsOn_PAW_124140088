@@ -30,3 +30,27 @@ JOIN matkul AS k ON k.id = r.matkul_id
 GROUP BY m.id, m.nim, m.nama
 HAVING SUM(k.sks) > 6
 ORDER BY m.nama;
+
+CREATE TABLE kategori (
+    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    nama VARCHAR(100) NOT NULL UNIQUE CHECK (btrim(nama) <> '')
+);
+
+CREATE TABLE item (
+    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    kategori_id BIGINT NOT NULL REFERENCES kategori(id) ON DELETE RESTRICT,
+    nama VARCHAR(150) NOT NULL CHECK (btrim(nama) <> ''),
+    nama_latin VARCHAR(150) NOT NULL UNIQUE CHECK (btrim(nama_latin) <> ''),
+    siram_kali_per_minggu SMALLINT NOT NULL CHECK (siram_kali_per_minggu > 0),
+    kebutuhan_cahaya VARCHAR(20) NOT NULL
+        CHECK (kebutuhan_cahaya IN ('Rendah', 'Sedang', 'Tinggi'))
+);
+
+INSERT INTO kategori (nama) VALUES ('Daun');
+
+INSERT INTO item (
+    kategori_id, nama, nama_latin, siram_kali_per_minggu, kebutuhan_cahaya
+)
+SELECT id, 'Keladi Tengkorak', 'Alocasia sanderiana', 2, 'Sedang'
+FROM kategori
+WHERE nama = 'Daun';
